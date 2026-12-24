@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "aind-behavior-vr-foraging[data]>=1.5.0rc1,<2",
+    "aind-behavior-vr-foraging[data]>=1.5.0,<2",
     # TODO: replace with release version when ready
     "aind-contraqctor-to-schema-export @ git+https://github.com/AllenNeuralDynamics/aind-contraqctor-to-schema-export.git@ad9f4caca67669c8b01f740873993e5612d3dc27",
     "contraqctor>=0.7.2,<0.8",
