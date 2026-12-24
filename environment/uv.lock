@@ -60,8 +60,8 @@ data = [
 
 [[package]]
 name = "aind-contraqctor-to-schema-export"
-version = "0.1.1"
-source = { git = "https://github.com/AllenNeuralDynamics/aind-contraqctor-to-schema-export.git?rev=ad9f4caca67669c8b01f740873993e5612d3dc27#ad9f4caca67669c8b01f740873993e5612d3dc27" }
+version = "0.2.0"
+source = { git = "https://github.com/AllenNeuralDynamics/aind-contraqctor-to-schema-export.git?rev=v0.2.0#1358f9a682c5ad3822690688f58bb2ce5b2f3460" }
 dependencies = [
     { name = "aind-data-schema" },
     { name = "aind-data-schema-models" },
@@ -121,7 +121,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aind-behavior-vr-foraging", extras = ["data"], specifier = ">=1.5.0,<2" },
-    { name = "aind-contraqctor-to-schema-export", git = "https://github.com/AllenNeuralDynamics/aind-contraqctor-to-schema-export.git?rev=ad9f4caca67669c8b01f740873993e5612d3dc27" },
+    { name = "aind-contraqctor-to-schema-export", git = "https://github.com/AllenNeuralDynamics/aind-contraqctor-to-schema-export.git?rev=v0.2.0" },
     { name = "aind-data-schema", specifier = ">=2.9" },
     { name = "contraqctor", specifier = ">=0.7.2,<0.8" },
     { name = "log-schema", specifier = "==0.2.10.dev1" },
