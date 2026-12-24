@@ -4,8 +4,7 @@ import os
 
 from aind_behavior_vr_foraging.data_contract import versions
 from aind_behavior_vr_foraging.data_qc import DataQcCli
-from contraqctor.qc.export import write_quality_control
-from contraqctor.qc.results import read_results
+from aind_contraqctor_to_schema_export import build_quality_control, results_folder_to_metrics
 from log_schema import setup_logging
 from pathlib import Path
 from pydantic import Field
@@ -59,13 +58,10 @@ def run() -> None:
     logging.info(f"Using data contract version {contract_version}")
     raw_qc_path = settings.output_directory / "raw_qc"
     DataQcCli(data_path=primary_data_path[0], output_path=raw_qc_path).cli_cmd()
-    write_quality_control(
-        read_results(raw_qc_path),
-        settings.output_directory / "quality_control.json",
-        modality={"name": "Behavior", "abbreviation": "behavior"},
-        results_folder=raw_qc_path,
-        allow_failures=True,  # policy: QC is reported, never fails the asset
-    )
+    qc_json_path = settings.output_directory / "quality_control.json"
+    # Failing checks are reported but never fail the asset (allow_tag_failures on the type tag).
+    quality_control = build_quality_control(results_folder_to_metrics(raw_qc_path, qc_json_path))
+    qc_json_path.write_text(quality_control.model_dump_json(indent=2), encoding="utf-8")
 
     logging.info(f"Finished qc. Output saved to {settings.output_directory}")
     logging.info("Pipeline stage completed", extra={"event_type": "stage_complete"})
