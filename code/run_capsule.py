@@ -2,13 +2,13 @@ import json
 import logging
 import os
 
-from aind_behavior_vr_foraging.data_qc import data_qc
-from aind_behavior_vr_foraging.data_contract import dataset
+from aind_behavior_vr_foraging.data_contract import versions
+from aind_behavior_vr_foraging.data_qc import DataQcCli
+from aind_contraqctor_to_schema_export import build_quality_control, results_folder_to_metrics
 from log_schema import setup_logging
 from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings
-from qc_exporter import to_ads, QCCli
 
 
 class VRForagingSettings(BaseSettings, cli_parse_args=True):
@@ -54,32 +54,15 @@ def run() -> None:
     )
     logging.info("Begin processing...", extra={"event_type": "stage_start"})
     logging.info(f"Running qc on asset {acquisition_name}")
-    # pull version from here - file always assumed to exist at that path
-    task_input_logic_path = (
-        primary_data_path[0] / "behavior" / "Logs" / "tasklogic_input.json"
-    )
-    if not task_input_logic_path.exists():
-        raise FileNotFoundError(
-            f"No task logic input file found at path {task_input_logic_path}"
-        )
-
-    with open(task_input_logic_path, "r") as f:
-        task_input_logic = json.load(f)
-
-    contract_version = task_input_logic["version"]
+    contract_version = versions.infer_version(primary_data_path[0])
     logging.info(f"Using data contract version {contract_version}")
-    parsed_args = QCCli(
-        data_path=primary_data_path[0], qc_json_path=settings.output_directory, asset_path=settings.output_directory / "raw_qc"
-    )
-    vr_dataset = dataset(parsed_args.data_path)
+    raw_qc_path = settings.output_directory / "raw_qc"
+    DataQcCli(data_path=primary_data_path[0], output_path=raw_qc_path).cli_cmd()
+    qc_json_path = settings.output_directory / "quality_control.json"
+    # Failing checks are reported but never fail the asset (allow_tag_failures on the type tag).
+    quality_control = build_quality_control(results_folder_to_metrics(raw_qc_path, qc_json_path))
+    qc_json_path.write_text(quality_control.model_dump_json(indent=2), encoding="utf-8")
 
-    runner = data_qc.make_qc_runner(vr_dataset)
-    results = runner.run_all_with_progress()
-    qc_json = to_ads(results, parsed_args)
-    if parsed_args.qc_json_path is not None:
-        with open(parsed_args.qc_json_path / "quality_control.json", "w", encoding="utf-8") as f:
-            f.write(qc_json.model_dump_json(indent=2))
-    
     logging.info(f"Finished qc. Output saved to {settings.output_directory}")
     logging.info("Pipeline stage completed", extra={"event_type": "stage_complete"})
 
